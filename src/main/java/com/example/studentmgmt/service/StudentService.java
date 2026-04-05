@@ -25,6 +25,9 @@ public class StudentService {
     @Autowired
     private CourseRepository courseRepository;
 
+    @Autowired
+    private WebSocketNotificationService notificationService;
+
     public List<StudentDTO> getAllStudents() {
         return studentRepository.findAll().stream()
                 .map(this::convertToDTO)
@@ -48,7 +51,9 @@ public class StudentService {
         student.setEmail(studentDTO.getEmail());
         
         Student savedStudent = studentRepository.save(student);
-        return convertToDTO(savedStudent);
+        StudentDTO dto = convertToDTO(savedStudent);
+        notificationService.notifyStudentSaved(dto);
+        return dto;
     }
 
     public StudentDTO updateStudent(Long id, StudentDTO studentDTO) {
